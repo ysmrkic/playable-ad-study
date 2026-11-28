@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>スマートフォン広告に関するアンケート調査</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* スマホフレーム：PCでは中央にスマホサイズで表示、スマホでは全画面 */
+    .app-shell {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #ffffff;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+        padding: 24px 16px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+      }
+      .app-shell {
+        max-width: 420px;
+        min-height: 780px;
+        border-radius: 32px;
+        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 8px #1e293b;
+        overflow: hidden;
+      }
+    }
+
+    /* 全画面インタースティシャル広告オーバーレイ */
+    .ad-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: #090d1f;
+      display: flex;
+      flex-direction: column;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      animation: adPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @media (min-width: 640px) {
+      .ad-overlay {
+        position: absolute;
+        inset: 0;
+        border-radius: 24px;
+      }
+    }
+
+    @keyframes adPopIn {
+      0% { opacity: 0; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* 手アイコンのスライドガイドアニメーション */
+    @keyframes slideHand {
+      0%, 100% { transform: translateX(-44px); }
+      50% { transform: translateX(44px); }
+    }
+    .animate-slide-hand {
+      animation: slideHand 1.6s ease-in-out infinite;
+    }
+
+    /* 7段階リッカート尺度ボタン */
+    .likert-btn {
+      transition: all 0.15s ease;
+    }
+    .likert-btn[data-selected="true"] {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      transform: scale(1.06);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- メインアプリコンテナ -->
+  <div id="appShell" class="app-shell flex flex-col">
+
+    <!-- トースト通知（alert()の代替） -->
+    <div id="toast" class="fixed sm:absolute top-4 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-full bg-slate-900/95 text-white text-xs font-medium shadow-lg whitespace-nowrap transition-opacity duration-300">
+      メッセージ
+    </div>
+
+    <!-- ============================================================
+         画面1：導入・同意画面
+    ============================================================ -->
+    <section id="screen-intro" class="flex-1 flex flex-col p-6 bg-gradient-to-b from-slate-50 to-white">
+      <div class="mb-6">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold tracking-wide mb-3">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          学術調査ご協力のお願い
+        </span>
+        <h1 class="text-xl font-extrabold text-slate-900 leading-snug">
+          スマートフォン広告に関するアンケート調査
+        </h1>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3 text-sm text-slate-600 leading-relaxed mb-5">
+        <p>
+          本調査は、卒業論文の研究の一環として、スマートフォンで表示される広告に対する印象を調査するものです。
+        </p>
+        <ul class="space-y-2 text-xs text-slate-600 pt-1">
+          <li class="flex items-start gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span>
+            <span><strong>所要時間：</strong>約3〜5分程度</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span>
+            <span><strong>推奨環境：</strong>スマートフォンからのご回答をお願いしております。</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span>
+            <span><strong>個人情報保護：</strong>回答はすべて匿名で統計的に処理され、学術研究目的以外には一切使用いたしません。</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span>
+            <span><strong>任意参加：</strong>回答の途中で参加を中止しても不利益は生じません。</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 流れの説明 -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 mb-6">
+        <p class="text-xs font-bold text-slate-700 mb-2">調査の流れ</p>
+        <div class="flex items-center justify-between text-[11px] text-slate-600">
+          <div class="flex flex-col items-center text-center flex-1">
+            <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center mb-1">1</div>
+            <span>基本情報に<br>回答</span>
+          </div>
+          <div class="text-slate-300 font-bold">→</div>
+          <div class="flex flex-col items-center text-center flex-1">
+            <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center mb-1">2</div>
+            <span>広告の体験と<br>アンケート</span>
+          </div>
+          <div class="text-slate-300 font-bold">→</div>
+          <div class="flex flex-col items-center text-center flex-1">
+            <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center mb-1">3</div>
+            <span>回答完了</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 同意チェックボックス -->
+      <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:bg-slate-50 transition mb-4">
+        <input id="consentCheckbox" type="checkbox" class="mt-0.5 w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0" />
+        <span class="text-xs font-medium text-slate-700 leading-relaxed">
+          上記の内容を理解し、本調査への参加に同意します。
+        </span>
+      </label>
+
+      <button id="startBtn" disabled class="w-full py-3.5 px-5 rounded-xl font-bold text-sm text-white bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-md shadow-blue-600/20 disabled:shadow-none transition active:scale-[0.98]">
+        調査を開始する
+      </button>
+    </section>
+
+    <!-- ============================================================
+         画面2：属性・普段の利用状況アンケート画面（ページ遷移で広告出現）
+    ============================================================ -->
+    <section id="screen-pre-survey" class="hidden flex-1 flex flex-col bg-slate-50">
+      <header class="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-slate-200 px-5 py-3.5">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-sm font-extrabold text-slate-900">基本情報・普段の利用状況</h2>
+          <span class="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">ステップ 1 / 2</span>
+        </div>
+        <p class="text-[11px] text-slate-500">はじめに、あなた自身と普段のスマートフォン利用についてお答えください。</p>
+      </header>
+
+      <form id="preSurveyForm" class="flex-1 p-4 space-y-5 pb-10" novalidate>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-5">
+          <!-- 性別 -->
+          <div data-pre-field="gender" class="space-y-2">
+            <p class="text-xs font-bold text-slate-800">
+              1. 性別 <span class="text-rose-500">*</span>
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="gender" value="male" class="peer sr-only" />
+                <div class="py-2.5 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">男性</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="gender" value="female" class="peer sr-only" />
+                <div class="py-2.5 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">女性</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="gender" value="other" class="peer sr-only" />
+                <div class="py-2.5 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">その他</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="gender" value="no_answer" class="peer sr-only" />
+                <div class="py-2.5 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">回答しない</div>
+              </label>
+            </div>
+          </div>
+
+          <!-- 年齢 -->
+          <div data-pre-field="age" class="space-y-1.5">
+            <label for="ageInput" class="block text-xs font-bold text-slate-800">
+              2. 年齢（半角数字） <span class="text-rose-500">*</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <input id="ageInput" type="number" inputmode="numeric" min="15" max="99" placeholder="例：21" class="w-28 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
+              <span class="text-xs text-slate-600 font-medium">歳</span>
+            </div>
+          </div>
+
+          <!-- 普段のスマホゲームプレイ頻度 -->
+          <div data-pre-field="game_freq" class="space-y-2">
+            <p class="text-xs font-bold text-slate-800">
+              3. 普段、スマートフォンでゲームをどのくらいプレイしますか？ <span class="text-rose-500">*</span>
+            </p>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="game_freq" value="5_daily" class="text-blue-600 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-700">ほぼ毎日</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="game_freq" value="4_weekly" class="text-blue-600 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-700">週に数回</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="game_freq" value="3_monthly" class="text-blue-600 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-700">月に数回</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="game_freq" value="2_rarely" class="text-blue-600 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-700">ほとんどしない</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="game_freq" value="1_never" class="text-blue-600 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-700">全くしない</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 使用しているスマートフォン -->
+          <div data-pre-field="device" class="space-y-2">
+            <p class="text-xs font-bold text-slate-800">
+              4. 現在使用しているスマートフォン <span class="text-rose-500">*</span>
+            </p>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="device" value="iPhone" class="peer sr-only" />
+                <div class="py-2.5 px-1 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">iPhone (iOS)</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="device" value="Android" class="peer sr-only" />
+                <div class="py-2.5 px-1 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">Android</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="device" value="Other" class="peer sr-only" />
+                <div class="py-2.5 px-1 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">その他</div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="preErrorBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-700 font-medium">
+          未回答の必須項目があります。赤枠の項目をご回答ください。
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 transition active:scale-[0.98]">
+          <span>次へ進む</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- ============================================================
+         画面3：全画面インタースティシャル広告（STAR CATCHER）
+    ============================================================ -->
+    <div id="screen-ad" class="ad-overlay hidden">
+      <!-- 広告上部バー -->
+      <div class="relative z-20 flex items-center justify-between px-3.5 py-2.5 bg-slate-950/80 backdrop-blur-md border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-white/15 text-white/90 text-[10px] font-bold tracking-wider">広告 (PR)</span>
+          <span id="playableTopBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">操作して遊んでみよう！</span>
+        </div>
+
+        <!-- カウントダウン / 閉じるボタン -->
+        <div id="adCountdownBadge" class="px-3 py-1 rounded-full bg-white/10 text-white/90 text-xs font-semibold tabular-nums">
+          あと <span id="adCountdownNum">15</span> 秒で閉じられます
+        </div>
+        <button id="adCloseBtn" class="hidden flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-white text-slate-900 text-xs font-extrabold shadow-lg hover:bg-slate-100 active:scale-95 transition">
+          <span>× 閉じる</span>
+        </button>
+      </div>
+
+      <!-- ゲーム / 動画表示エリア（Canvas） -->
+      <div id="gameContainer" class="relative flex-1 w-full overflow-hidden bg-[#090d1f]">
+        <canvas id="gameCanvas" class="block w-full h-full"></canvas>
+
+        <!-- スコア＆コンボHUD -->
+        <div class="pointer-events-none absolute top-3 left-3 right-3 flex items-start justify-between z-10">
+          <div class="bg-slate-900/70 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-1.5 text-white shadow-lg">
+            <p class="text-[9px] uppercase tracking-wider text-indigo-300 font-bold leading-none">SCORE</p>
+            <p id="hudScore" class="text-xl font-black tabular-nums leading-tight">0</p>
+          </div>
+          <div id="hudComboBox" class="opacity-0 transition-opacity duration-200 bg-gradient-to-r from-amber-500 to-pink-500 rounded-2xl px-3 py-1.5 text-white shadow-lg">
+            <p class="text-[10px] font-black tracking-wide leading-none"><span id="hudComboNum">2</span> COMBO!</p>
+          </div>
+        </div>
+
+        <!-- A群（プレイアブル広告）用：冒頭操作ガイドオーバーレイ -->
+        <div id="playableGuide" class="hidden pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950/45 transition-opacity duration-500">
+          <div class="bg-slate-900/90 border border-indigo-400/40 rounded-2xl px-5 py-4 text-center max-w-[260px] shadow-2xl">
+            <p class="text-amber-300 font-extrabold text-xs tracking-wider mb-1">PLAYABLE DEMO</p>
+            <p class="text-white font-bold text-sm leading-snug mb-3">
+              指でスライドして星をキャッチ！<br>爆弾をよけよう！
+            </p>
+            <div class="flex items-center justify-center h-10">
+              <div class="animate-slide-hand text-3xl select-none">👆</div>
+            </div>
+            <p class="text-[11px] text-indigo-200 mt-1">画面を左右にドラッグして操作</p>
+          </div>
+        </div>
+
+        <!-- B群（動画広告）用：動画再生中インジケーター＆プログレスバー -->
+        <div id="videoOverlayUI" class="hidden pointer-events-none absolute inset-x-0 bottom-0 z-10 px-3 pb-2.5 pt-8 bg-gradient-to-t from-slate-950/90 to-transparent">
+          <div class="flex items-center justify-between text-[10px] text-white/85 font-medium mb-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-900/80 border border-white/15">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              広告・動画再生中
+            </span>
+            <span id="videoTimeText" class="tabular-nums">0:00 / 0:15</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+            <div id="videoProgressBar" class="h-full bg-gradient-to-r from-indigo-400 to-cyan-400 rounded-full transition-all duration-100" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 広告下部バナー（本物のスマホゲーム広告風） -->
+      <div class="relative z-20 bg-slate-900 border-t border-white/10 px-3.5 py-3 flex items-center gap-3">
+        <!-- オリジナルゲームアイコン（SVG） -->
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 p-0.5 shadow-lg shrink-0">
+          <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center relative overflow-hidden">
+            <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none">
+              <path d="M20 5L23.5 13.5L32.5 14.5L25.5 20.5L27.5 29.5L20 24.8L12.5 29.5L14.5 20.5L7.5 14.5L16.5 13.5L20 5Z" fill="#FACC15" stroke="#FEF08A" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M11 33C14 30.5 26 30.5 29 33" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex-1 min-w-0">
+          <p class="text-white font-extrabold text-sm tracking-tight truncate">STAR CATCHER</p>
+          <p class="text-[11px] text-slate-400 truncate">爽快スペースキャッチアクション</p>
+          <div class="flex items-center gap-1 mt-0.5">
+            <span class="text-amber-400 text-[10px]">★★★★★</span>
+            <span class="text-[10px] text-slate-400">無料</span>
+          </div>
+        </div>
+
+        <button id="adCtaBtn" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/25 active:scale-95 transition">
+          無料で<br>ダウンロード
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         画面4：アンケート画面（広告に関する評価）
+    ============================================================ -->
+    <section id="screen-survey" class="hidden flex-1 flex flex-col bg-slate-50">
+      <header class="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-slate-200 px-5 py-3.5">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-sm font-extrabold text-slate-900">広告に関するアンケート</h2>
+          <span class="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">ステップ 2 / 2</span>
+        </div>
+        <p class="text-[11px] text-slate-500">先ほど表示されたゲーム広告「STAR CATCHER」についてお答えください。</p>
+      </header>
+
+      <form id="surveyForm" class="flex-1 p-4 space-y-5 pb-10" novalidate>
+
+        <!-- Q1：操作チェック -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div data-field="manip_check" class="space-y-2.5">
+            <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Q1</span>
+            <p id="manipCheckQuestion" class="text-xs font-bold text-slate-900">
+              広告を実際に操作して体験できましたか？ <span class="text-rose-500">*</span>
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="manip_check" value="1_yes" class="peer sr-only" />
+                <div id="manipCheckYesLabel" class="py-2.5 px-2 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">体験できた</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="manip_check" value="0_no" class="peer sr-only" />
+                <div id="manipCheckNoLabel" class="py-2.5 px-2 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">操作できなかった</div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2：知覚されたコントロール（操作感・3項目） -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-2.5">
+            <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Q2</span>
+            <h3 class="text-sm font-bold text-slate-900 mt-0.5">知覚されたコントロール（操作感）</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">それぞれの文章について、どの程度当てはまりますか。（1：全くそう思わない 〜 7：非常にそう思う）</p>
+          </div>
+          <div id="sec-ctrl" class="space-y-4"></div>
+        </div>
+
+        <!-- Q3：楽しさ（知覚された娯楽性・3項目） -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-2.5">
+            <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Q3</span>
+            <h3 class="text-sm font-bold text-slate-900 mt-0.5">楽しさ（知覚された娯楽性）</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">それぞれの文章について、どの程度当てはまりますか。（1：全くそう思わない 〜 7：非常にそう思う）</p>
+          </div>
+          <div id="sec-enjoy" class="space-y-4"></div>
+        </div>
+
+        <!-- Q4：広告態度（SD法・3項目） -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-2.5">
+            <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Q4</span>
+            <h3 class="text-sm font-bold text-slate-900 mt-0.5">広告態度</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">先ほどの広告に対する印象として、最も近い数字を選んでください。（1 〜 7 の7段階評価）</p>
+          </div>
+          <div id="sec-att" class="space-y-4"></div>
+        </div>
+
+        <!-- Q5：ダウンロード意向（3項目） -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-2.5">
+            <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Q5</span>
+            <h3 class="text-sm font-bold text-slate-900 mt-0.5">ダウンロード意向</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">紹介されていたゲームアプリについて、どの程度当てはまりますか。（1：全くそう思わない 〜 7：非常にそう思う）</p>
+          </div>
+          <div id="sec-dl" class="space-y-4"></div>
+        </div>
+
+        <!-- Q6：ゲームの既知度 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div data-field="familiarity" class="space-y-2.5">
+            <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Q6</span>
+            <p class="text-xs font-bold text-slate-900">
+              今回広告に登場したゲームを、この調査の前に知っていましたか？ <span class="text-rose-500">*</span>
+            </p>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="familiarity" value="played" class="text-blue-600 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-700">以前プレイしたことがある（現在もプレイしている）</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="familiarity" value="heard" class="text-blue-600 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-700">名前や存在は知っていたが、プレイしたことはない</span>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="familiarity" value="unknown" class="text-blue-600 focus:ring-blue-500" />
+                <span class="text-xs font-medium text-slate-700">全く知らなかった</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q7〜Q10：広告の仕様・体験についての確認 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-5">
+          <div class="border-b border-slate-100 pb-2.5">
+            <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Q7〜Q10</span>
+            <h3 class="text-sm font-bold text-slate-900 mt-0.5">広告の仕様・体験についての確認</h3>
+          </div>
+
+          <!-- Q7：体験時間の長さ -->
+          <div data-field="time_eval" class="space-y-2">
+            <p class="text-xs font-bold text-slate-800">
+              Q7. 広告の表示時間（約15秒）はどう感じましたか？ <span class="text-rose-500">*</span>
+            </p>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="time_eval" value="too_short" class="peer sr-only" />
+                <div class="py-2.5 px-2 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">短すぎた</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="time_eval" value="just_right" class="peer sr-only" />
+                <div class="py-2.5 px-2 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">ちょうどよかった</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="time_eval" value="too_long" class="peer sr-only" />
+                <div class="py-2.5 px-2 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">長すぎた</div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Q8：A群のみ表示（操作性・難易度） -->
+          <div id="diffEvalBlock" data-field="diff_eval" class="hidden space-y-2">
+            <p class="text-xs font-bold text-slate-800">
+              Q8. プレイアブル広告の操作の分かりやすさ・難易度はどうでしたか？ <span class="text-rose-500">*</span>
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="diff_eval" value="too_easy" class="peer sr-only" />
+                <div class="py-2.5 px-2 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">簡単すぎた</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="diff_eval" value="just_right" class="peer sr-only" />
+                <div class="py-2.5 px-2 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">ちょうどよかった</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="diff_eval" value="too_hard" class="peer sr-only" />
+                <div class="py-2.5 px-2 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">難しすぎた</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="diff_eval" value="confusing" class="peer sr-only" />
+                <div class="py-2.5 px-2 text-center rounded-xl border border-slate-200 text-xs font-medium text-slate-700 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition">操作方法が分かりにくかった</div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Q9：自由記述 -->
+          <div class="space-y-1.5">
+            <label for="commentInput" class="block text-xs font-bold text-slate-800">
+              Q9. 広告を見て（または操作して）感じたことを自由に書いてください <span class="text-[10px] font-normal text-slate-400">（任意）</span>
+            </label>
+            <textarea id="commentInput" rows="3" placeholder="例：動きが面白かった、少し邪魔に感じた、など" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition"></textarea>
+          </div>
+
+          <!-- Q10：不具合報告 -->
+          <div class="space-y-1.5">
+            <label for="bugInput" class="block text-xs font-bold text-slate-800">
+              Q10. 画面の崩れや操作しにくさ、分かりにくい質問などがあれば教えてください <span class="text-[10px] font-normal text-slate-400">（任意）</span>
+            </label>
+            <textarea id="bugInput" rows="2" placeholder="例：動作が重かった、ボタンが押しにくかった、特になし など" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition"></textarea>
+          </div>
+        </div>
+
+        <!-- バリデーション・送信エラー表示エリア -->
+        <div id="formErrorBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-700 font-medium">
+          未回答の必須項目があります。赤枠の項目をご回答ください。
+        </div>
+
+        <button id="submitSurveyBtn" type="submit" class="w-full py-4 px-5 rounded-xl font-bold text-sm text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed shadow-lg shadow-blue-600/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+          <svg id="submitSpinner" class="hidden w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span id="submitBtnText">回答を送信する</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ============================================================
+         画面5：完了画面（本番用・シンプル表示）
+    ============================================================ -->
+    <section id="screen-complete" class="hidden flex-1 flex flex-col items-center justify-center p-6 bg-slate-50">
+      <div class="w-full bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm">
+        <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2 class="text-lg font-extrabold text-slate-900 mb-2">ご回答ありがとうございました</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          以上で調査は終了です。<br>画面を閉じて終了してください。
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ============================================================
+    // Google Apps Script (GAS) ウェブアプリURL設定
+    // ※本番デプロイ時に取得したURLをダブルクォーテーション内に貼り付けてください。
+    //   空のままの場合は送信をスキップして完了画面へ遷移します（プレビュー確認用）。
+    // ============================================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyKtICR2kFxHXztfiPFdWYvQaCMZzg24JGcQjM8B5M6gI2XTz8BPryIbPfJs9j2HLeD/exec";
+
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. 実験状態・データ管理オブジェクト
+      // ============================================================
+      const state = {
+        participantId: '',
+        condition: 'playable', // 'playable' (A群) または 'video' (B群)
+        adDuration: 15,        // 本番用カウントダウン秒数（15秒固定）
+        actualAdDurationSec: 0,// 実際の広告滞在秒数
+        interactionCount: 0,   // A群でのタッチ/ドラッグ開始回数
+        totalMovePx: 0,        // A群での総移動距離(px)
+        gameScore: 0,          // ゲーム最終スコア
+        ctaClicked: 0,         // ダミーダウンロードボタン押下回数
+        preAnswers: {},        // 画面2（属性・利用状況）の回答
+        answers: {},           // 画面4（広告評価）の回答
+        isSubmitting: false    // 二重送信防止フラグ
+      };
+
+      // アンケート項目の定義（修正版：Q2〜Q5）
+      const SURVEY_CONFIG = {
+        ctrl: [
+          { id: 'ctrl_1', text: '広告の内容を自分の思い通りに操作できたと感じた' },
+          { id: 'ctrl_2', text: '自分のやり方で広告をコントロールできた' },
+          { id: 'ctrl_3', text: '広告の動きを自分で自由に操ることができた' }
+        ],
+        enjoy: [
+          { id: 'enjoy_1', text: 'この広告は楽しかった' },
+          { id: 'enjoy_2', text: 'この広告は面白かった' },
+          { id: 'enjoy_3', text: 'この広告を見ている（操作している）間、ワクワクした' }
+        ],
+        att: [
+          { id: 'att_1', left: '嫌い', right: '好き' },
+          { id: 'att_2', left: '悪い', right: '良い' },
+          { id: 'att_3', left: 'ネガティブ', right: 'ポジティブ' }
+        ],
+        dl: [
+          { id: 'dl_1', text: 'このゲームアプリをダウンロードしてみたいと思う' },
+          { id: 'dl_2', text: 'このゲームを実際に遊んでみたいと思う' },
+          { id: 'dl_3', text: 'アプリストアでこのゲームの詳細を見てみたいと思う' }
+        ]
+      };
+
+      // DOM要素の参照
+      const els = {
+        toast: document.getElementById('toast'),
+        screenIntro: document.getElementById('screen-intro'),
+        screenPreSurvey: document.getElementById('screen-pre-survey'),
+        screenAd: document.getElementById('screen-ad'),
+        screenSurvey: document.getElementById('screen-survey'),
+        screenComplete: document.getElementById('screen-complete'),
+        consentCheckbox: document.getElementById('consentCheckbox'),
+        startBtn: document.getElementById('startBtn'),
+        preSurveyForm: document.getElementById('preSurveyForm'),
+        preErrorBox: document.getElementById('preErrorBox'),
+        playableTopBadge: document.getElementById('playableTopBadge'),
+        adCountdownBadge: document.getElementById('adCountdownBadge'),
+        adCountdownNum: document.getElementById('adCountdownNum'),
+        adCloseBtn: document.getElementById('adCloseBtn'),
+        adCtaBtn: document.getElementById('adCtaBtn'),
+        gameContainer: document.getElementById('gameContainer'),
+        gameCanvas: document.getElementById('gameCanvas'),
+        hudScore: document.getElementById('hudScore'),
+        hudComboBox: document.getElementById('hudComboBox'),
+        hudComboNum: document.getElementById('hudComboNum'),
+        playableGuide: document.getElementById('playableGuide'),
+        videoOverlayUI: document.getElementById('videoOverlayUI'),
+        videoProgressBar: document.getElementById('videoProgressBar'),
+        videoTimeText: document.getElementById('videoTimeText'),
+        surveyForm: document.getElementById('surveyForm'),
+        manipCheckQuestion: document.getElementById('manipCheckQuestion'),
+        manipCheckYesLabel: document.getElementById('manipCheckYesLabel'),
+        manipCheckNoLabel: document.getElementById('manipCheckNoLabel'),
+        diffEvalBlock: document.getElementById('diffEvalBlock'),
+        formErrorBox: document.getElementById('formErrorBox'),
+        submitSurveyBtn: document.getElementById('submitSurveyBtn'),
+        submitSpinner: document.getElementById('submitSpinner'),
+        submitBtnText: document.getElementById('submitBtnText')
+      };
+
+      // ============================================================
+      // 2. ユーティリティ関数
+      // ============================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('hidden');
+        }, 2400);
+      }
+
+      function showScreen(screenEl) {
+        [els.screenIntro, els.screenPreSurvey, els.screenSurvey, els.screenComplete].forEach(el => {
+          el.classList.add('hidden');
+        });
+        screenEl.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      // 参加者ID生成
+      function generateParticipantId() {
+        const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+        const ts = Date.now().toString().slice(-4);
+        return `P${ts}${rand}`;
+      }
+
+      // シード付き疑似乱数（Mulberry32）
+      // A群とB群で完全に同じアイテム出現パターンを再現し、視覚的統制を100%にする
+      function createSeededRandom(seed) {
+        let a = seed;
+        return function () {
+          let t = (a += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // ============================================================
+      // 3. アンケートUIの動的生成（7段階ボタン）
+      // ============================================================
+      function buildLikertSection(containerId, items, isSD = false) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+
+        items.forEach((item, idx) => {
+          const wrapper = document.createElement('div');
+          wrapper.setAttribute('data-field', item.id);
+          wrapper.className = 'space-y-2 p-2.5 rounded-xl border border-transparent transition-colors';
+
+          if (!isSD) {
+            const label = document.createElement('p');
+            label.className = 'text-xs font-semibold text-slate-800 leading-relaxed';
+            label.innerHTML = `${idx + 1}. ${item.text} <span class="text-rose-500">*</span>`;
+            wrapper.appendChild(label);
+          }
+
+          // 両端のラベル
+          const endpoints = document.createElement('div');
+          endpoints.className = 'flex justify-between text-[10px] font-medium text-slate-500 px-0.5';
+          if (isSD) {
+            endpoints.innerHTML = `<span class="text-slate-700 font-bold">${idx + 1}. ${item.left} (1)</span><span class="text-slate-700 font-bold">(7) ${item.right}</span>`;
+          } else {
+            endpoints.innerHTML = `<span>全くそう思わない</span><span>非常にそう思う</span>`;
+          }
+          wrapper.appendChild(endpoints);
+
+          // 1〜7ボタングリッド
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-7 gap-1.5';
+
+          for (let val = 1; val <= 7; val++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'likert-btn h-10 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center hover:bg-blue-50';
+            btn.textContent = val;
+            btn.dataset.name = item.id;
+            btn.dataset.value = val;
+            btn.dataset.selected = 'false';
+
+            btn.addEventListener('click', () => {
+              state.answers[item.id] = val;
+              // 同グループの選択状態を更新
+              grid.querySelectorAll('.likert-btn').forEach(b => {
+                b.dataset.selected = (b === btn) ? 'true' : 'false';
+              });
+              wrapper.classList.remove('border-rose-300', 'bg-rose-50/40');
+            });
+
+            grid.appendChild(btn);
+          }
+
+          wrapper.appendChild(grid);
+          container.appendChild(wrapper);
+        });
+      }
+
+      // ============================================================
+      // 4. STAR CATCHER ゲーム＆自動プレイ動画エンジン（web.html完全踏襲）
+      // ============================================================
+      const game = {
+        running: false,
+        rafId: null,
+        countdownTimer: null,
+        width: 0,
+        height: 0,
+        dpr: 1,
+        rng: null,
+        startTime: 0,
+        lastFrameTime: 0,
+        spawnTimer: 0,
+        score: 0,
+        combo: 0,
+        shakeTime: 0,
+        flashRed: 0,
+        player: {
+          x: 0.5, // 画面幅に対する割合 (0.0〜1.0)
+          targetX: 0.5,
+          width: 68,
+          height: 22
+        },
+        items: [],
+        particles: [],
+        popups: [],
+        bgStars: [],
+        isDragging: false,
+        lastPointerX: 0,
+        guideHidden: false
+      };
+
+      function resizeGameCanvas() {
+        const rect = els.gameContainer.getBoundingClientRect();
+        game.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        game.width = rect.width;
+        game.height = rect.height;
+        els.gameCanvas.width = Math.floor(rect.width * game.dpr);
+        els.gameCanvas.height = Math.floor(rect.height * game.dpr);
+      }
+
+      function initBgStars() {
+        game.bgStars = [];
+        const bgRng = createSeededRandom(9999);
+        for (let i = 0; i < 48; i++) {
+          game.bgStars.push({
+            x: bgRng(),
+            y: bgRng(),
+            r: 0.8 + bgRng() * 1.8,
+            speed: 0.03 + bgRng() * 0.08,
+            alpha: 0.3 + bgRng() * 0.7
+          });
+        }
+      }
+
+      function spawnParticles(x, y, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 60 + Math.random() * 140;
+          game.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            r: 2 + Math.random() * 3.2,
+            color,
+            life: 1.0
+          });
+        }
+      }
+
+      function spawnPopup(x, y, text, color) {
+        game.popups.push({
+          x,
+          y,
+          text,
+          color,
+          life: 1.0
+        });
+      }
+
+      // 固定シードによりA群・B群で同一のアイテムを生成
+      function spawnItem() {
+        const r = game.rng();
+        let type = 'star';
+        if (r < 0.24) {
+          type = 'bomb';
+        } else if (r > 0.82) {
+          type = 'rainbow';
+        }
+        const margin = 0.1;
+        const xRatio = margin + game.rng() * (1 - margin * 2);
+        const speedRatio = 0.28 + game.rng() * 0.16; // 画面高さに対する1秒あたりの落下割合
+
+        game.items.push({
+          type,
+          xRatio,
+          yRatio: -0.06,
+          speedRatio,
+          rot: game.rng() * Math.PI * 2,
+          rotSpeed: (game.rng() - 0.5) * 4
+        });
+      }
+
+      // B群（動画広告）用の自然なAI自動操作ロジック
+      function updateAutoPilot(dt) {
+        const playerY = 0.86;
+        let bestItem = null;
+        let bestPriority = -Infinity;
+
+        // キャッチすべき星を探す
+        for (const item of game.items) {
+          if (item.type === 'bomb') continue;
+          if (item.yRatio > playerY + 0.03) continue;
+          const distY = Math.max(0.05, playerY - item.yRatio);
+          const valueWeight = item.type === 'rainbow' ? 2.2 : 1.0;
+          const priority = valueWeight / distY;
+          if (priority > bestPriority) {
+            bestPriority = priority;
+            bestItem = item;
+          }
+        }
+
+        let desiredX = bestItem ? bestItem.xRatio : 0.5;
+
+        // 近くに爆弾がある場合は回避する
+        for (const item of game.items) {
+          if (item.type !== 'bomb') continue;
+          if (item.yRatio > 0.52 && item.yRatio < playerY + 0.04) {
+            const dx = desiredX - item.xRatio;
+            if (Math.abs(dx) < 0.16) {
+              desiredX = item.xRatio > 0.5 ? Math.max(0.12, item.xRatio - 0.22) : Math.min(0.88, item.xRatio + 0.22);
+            }
+          }
+        }
+
+        // 滑らかに追従
+        const diff = desiredX - game.player.x;
+        game.player.x += diff * Math.min(1, dt * 6.5);
+        game.player.x = Math.max(0.1, Math.min(0.9, game.player.x));
+      }
+
+      function updateGame(dt) {
+        // 背景の星
+        for (const s of game.bgStars) {
+          s.y += s.speed * dt;
+          if (s.y > 1) {
+            s.y = 0;
+          }
+        }
+
+        // アイテム生成（約0.52秒間隔）
+        game.spawnTimer += dt;
+        if (game.spawnTimer >= 0.52) {
+          game.spawnTimer -= 0.52;
+          spawnItem();
+        }
+
+        // プレイヤー移動
+        if (state.condition === 'video') {
+          updateAutoPilot(dt);
+        } else {
+          // A群：指の位置へ滑らかに追従
+          game.player.x += (game.player.targetX - game.player.x) * Math.min(1, dt * 22);
+        }
+
+        const px = game.player.x * game.width;
+        const py = game.height * 0.86;
+        const catchHalfW = game.player.width * 0.62;
+        const catchHalfH = 26;
+
+        // アイテム更新＆当たり判定
+        for (let i = game.items.length - 1; i >= 0; i--) {
+          const item = game.items[i];
+          item.yRatio += item.speedRatio * dt;
+          item.rot += item.rotSpeed * dt;
+
+          const ix = item.xRatio * game.width;
+          const iy = item.yRatio * game.height;
+
+          // 衝突判定
+          if (Math.abs(ix - px) < catchHalfW && Math.abs(iy - py) < catchHalfH) {
+            if (item.type === 'star') {
+              game.combo += 1;
+              const pts = 10;
+              game.score += pts;
+              spawnParticles(ix, iy, '#facc15', 12);
+              spawnPopup(ix, iy - 12, `+${pts}`, '#fde047');
+            } else if (item.type === 'rainbow') {
+              game.combo += 1;
+              const pts = 30;
+              game.score += pts;
+              spawnParticles(ix, iy, '#38bdf8', 18);
+              spawnParticles(ix, iy, '#f472b6', 12);
+              spawnPopup(ix, iy - 12, `+${pts} ★`, '#f472b6');
+            } else if (item.type === 'bomb') {
+              game.combo = 0;
+              game.score = Math.max(0, game.score - 20);
+              game.shakeTime = 0.28;
+              game.flashRed = 0.35;
+              spawnParticles(ix, iy, '#ef4444', 20);
+              spawnPopup(ix, iy - 12, '-20', '#f87171');
+            }
+            updateHud();
+            game.items.splice(i, 1);
+            continue;
+          }
+
+          if (item.yRatio > 1.08) {
+            if (item.type !== 'bomb') {
+              // 星を落としてもストレスにならないようコンボのみリセット
+              game.combo = 0;
+              updateHud();
+            }
+            game.items.splice(i, 1);
+          }
+        }
+
+        // パーティクル更新
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const p = game.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 220 * dt;
+          p.life -= dt * 2.2;
+          if (p.life <= 0) game.particles.splice(i, 1);
+        }
+
+        // ポップアップテキスト更新
+        for (let i = game.popups.length - 1; i >= 0; i--) {
+          const pop = game.popups[i];
+          pop.y -= 48 * dt;
+          pop.life -= dt * 1.6;
+          if (pop.life <= 0) game.popups.splice(i, 1);
+        }
+
+        if (game.shakeTime > 0) game.shakeTime = Math.max(0, game.shakeTime - dt);
+        if (game.flashRed > 0) game.flashRed = Math.max(0, game.flashRed - dt);
+      }
+
+      function updateHud() {
+        els.hudScore.textContent = game.score;
+        if (game.combo >= 2) {
+          els.hudComboNum.textContent = game.combo;
+          els.hudComboBox.classList.remove('opacity-0');
+        } else {
+          els.hudComboBox.classList.add('opacity-0');
+        }
+      }
+
+      function drawStarShape(ctx, cx, cy, spikes, outerR, innerR) {
+        let rot = (Math.PI / 2) * 3;
+        const step = Math.PI / spikes;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+          ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+          rot += step;
+          ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+          rot += step;
+        }
+        ctx.closePath();
+      }
+
+      function renderGame() {
+        const ctx = els.gameCanvas.getContext('2d');
+        ctx.save();
+        ctx.scale(game.dpr, game.dpr);
+
+        // 画面揺れ演出
+        if (game.shakeTime > 0) {
+          const mag = 7 * (game.shakeTime / 0.28);
+          ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+        }
+
+        // 宇宙グラデーション背景
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, game.height);
+        bgGrad.addColorStop(0, '#070b1e');
+        bgGrad.addColorStop(0.55, '#131b3d');
+        bgGrad.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, game.width, game.height);
+
+        // 背景の星
+        for (const s of game.bgStars) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha * 0.7})`;
+          ctx.beginPath();
+          ctx.arc(s.x * game.width, s.y * game.height, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 落下アイテム描画
+        for (const item of game.items) {
+          const ix = item.xRatio * game.width;
+          const iy = item.yRatio * game.height;
+
+          ctx.save();
+          ctx.translate(ix, iy);
+          ctx.rotate(item.rot);
+
+          if (item.type === 'star') {
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = '#facc15';
+            drawStarShape(ctx, 0, 0, 5, 16, 7.5);
+            ctx.fill();
+            ctx.strokeStyle = '#fef9c3';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          } else if (item.type === 'rainbow') {
+            const hue = (performance.now() * 0.25) % 360;
+            ctx.shadowColor = `hsl(${hue}, 95%, 65%)`;
+            ctx.shadowBlur = 20;
+            const rg = ctx.createLinearGradient(-18, -18, 18, 18);
+            rg.addColorStop(0, '#38bdf8');
+            rg.addColorStop(0.5, '#f472b6');
+            rg.addColorStop(1, '#facc15');
+            ctx.fillStyle = rg;
+            drawStarShape(ctx, 0, 0, 5, 19, 9);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          } else if (item.type === 'bomb') {
+            ctx.shadowColor = '#ef4444';
+            ctx.shadowBlur = 12;
+            // トゲ
+            ctx.fillStyle = '#dc2626';
+            drawStarShape(ctx, 0, 0, 8, 17, 11);
+            ctx.fill();
+            // 本体
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#f87171';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            // バツ印
+            ctx.strokeStyle = '#fca5a5';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-4.5, -4.5);
+            ctx.lineTo(4.5, 4.5);
+            ctx.moveTo(4.5, -4.5);
+            ctx.lineTo(-4.5, 4.5);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // プレイヤー（宇宙船キャッチャー）描画
+        const px = game.player.x * game.width;
+        const py = game.height * 0.86;
+        ctx.save();
+        ctx.translate(px, py);
+
+        // エンジン光
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(0, 14, 24, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 船体（バスケット型UFO）
+        const shipGrad = ctx.createLinearGradient(-34, -10, 34, 14);
+        shipGrad.addColorStop(0, '#38bdf8');
+        shipGrad.addColorStop(0.5, '#6366f1');
+        shipGrad.addColorStop(1, '#a855f7');
+        ctx.fillStyle = shipGrad;
+        ctx.beginPath();
+        ctx.moveTo(-34, -6);
+        ctx.quadraticCurveTo(0, 4, 34, -6);
+        ctx.lineTo(26, 12);
+        ctx.quadraticCurveTo(0, 18, -26, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 光るキャッチライン
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-28, -4);
+        ctx.quadraticCurveTo(0, 4, 28, -4);
+        ctx.stroke();
+        ctx.restore();
+
+        // パーティクル描画
+        for (const p of game.particles) {
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // スコアポップアップ描画
+        ctx.font = '800 16px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        for (const pop of game.popups) {
+          ctx.globalAlpha = Math.max(0, pop.life);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+        }
+        ctx.globalAlpha = 1;
+
+        // 爆弾ヒット時の赤フラッシュ
+        if (game.flashRed > 0) {
+          ctx.fillStyle = `rgba(239, 68, 68, ${game.flashRed * 0.45})`;
+          ctx.fillRect(0, 0, game.width, game.height);
+        }
+
+        ctx.restore();
+      }
+
+      function gameLoop(now) {
+        if (!game.running) return;
+        const dt = Math.min(0.05, (now - game.lastFrameTime) / 1000);
+        game.lastFrameTime = now;
+
+        updateGame(dt);
+        renderGame();
+
+        // B群の動画プログレスバー更新
+        if (state.condition === 'video') {
+          const elapsed = Math.min(state.adDuration, (now - game.startTime) / 1000);
+          const pct = (elapsed / state.adDuration) * 100;
+          els.videoProgressBar.style.width = `${pct}%`;
+          const secStr = String(Math.floor(elapsed)).padStart(2, '0');
+          const totalStr = String(state.adDuration).padStart(2, '0');
+          els.videoTimeText.textContent = `0:${secStr} / 0:${totalStr}`;
+        }
+
+        game.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      // A群（プレイアブル広告）のポインター操作ハンドラ
+      function hidePlayableGuide() {
+        if (!game.guideHidden) {
+          game.guideHidden = true;
+          els.playableGuide.classList.add('opacity-0');
+          setTimeout(() => els.playableGuide.classList.add('hidden'), 450);
+        }
+      }
+
+      function handlePointerStart(clientX) {
+        if (!game.running || state.condition !== 'playable') return;
+        const rect = els.gameCanvas.getBoundingClientRect();
+        const xRatio = (clientX - rect.left) / rect.width;
+        game.isDragging = true;
+        game.lastPointerX = clientX;
+        game.player.targetX = Math.max(0.08, Math.min(0.92, xRatio));
+        state.interactionCount += 1;
+        hidePlayableGuide();
+      }
+
+      function handlePointerMove(clientX) {
+        if (!game.running || state.condition !== 'playable' || !game.isDragging) return;
+        const rect = els.gameCanvas.getBoundingClientRect();
+        const xRatio = (clientX - rect.left) / rect.width;
+        game.player.targetX = Math.max(0.08, Math.min(0.92, xRatio));
+        state.totalMovePx += Math.abs(clientX - game.lastPointerX);
+        game.lastPointerX = clientX;
+      }
+
+      function handlePointerEnd() {
+        game.isDragging = false;
+      }
+
+      // タッチイベント
+      els.gameCanvas.addEventListener('touchstart', (e) => {
+        if (state.condition === 'playable' && e.touches.length > 0) {
+          e.preventDefault();
+          handlePointerStart(e.touches[0].clientX);
+        }
+      }, { passive: false });
+
+      els.gameCanvas.addEventListener('touchmove', (e) => {
+        if (state.condition === 'playable' && e.touches.length > 0) {
+          e.preventDefault();
+          handlePointerMove(e.touches[0].clientX);
+        }
+      }, { passive: false });
+
+      els.gameCanvas.addEventListener('touchend', handlePointerEnd);
+      els.gameCanvas.addEventListener('touchcancel', handlePointerEnd);
+
+      // マウスイベント（PCテスト用）
+      els.gameCanvas.addEventListener('mousedown', (e) => {
+        handlePointerStart(e.clientX);
+      });
+      window.addEventListener('mousemove', (e) => {
+        handlePointerMove(e.clientX);
+      });
+      window.addEventListener('mouseup', handlePointerEnd);
+
+      window.addEventListener('resize', () => {
+        if (game.running) resizeGameCanvas();
+      });
+
+      // 広告の開始
+      function startInterstitialAd() {
+        els.screenAd.classList.remove('hidden');
+        resizeGameCanvas();
+        initBgStars();
+
+        // 状態リセット
+        game.rng = createSeededRandom(20261128); // A/B完全同一シード
+        game.items = [];
+        game.particles = [];
+        game.popups = [];
+        game.score = 0;
+        game.combo = 0;
+        game.spawnTimer = 0.25;
+        game.shakeTime = 0;
+        game.flashRed = 0;
+        game.player.x = 0.5;
+        game.player.targetX = 0.5;
+        game.isDragging = false;
+        game.guideHidden = false;
+        state.interactionCount = 0;
+        state.totalMovePx = 0;
+        state.ctaClicked = 0;
+        updateHud();
+
+        // 条件別UI表示
+        if (state.condition === 'playable') {
+          els.playableTopBadge.classList.remove('hidden');
+          els.playableGuide.classList.remove('hidden', 'opacity-0');
+          els.videoOverlayUI.classList.add('hidden');
+          // 4秒経っても操作がなければガイドを薄くして見やすくする
+          setTimeout(() => {
+            if (game.running && !game.guideHidden) hidePlayableGuide();
+          }, 4000);
+        } else {
+          els.playableTopBadge.classList.add('hidden');
+          els.playableGuide.classList.add('hidden');
+          els.videoOverlayUI.classList.remove('hidden');
+          els.videoProgressBar.style.width = '0%';
+          const totalStr = String(state.adDuration).padStart(2, '0');
+          els.videoTimeText.textContent = `0:00 / 0:${totalStr}`;
+        }
+
+        // カウントダウン開始（15秒固定）
+        let remaining = state.adDuration;
+        els.adCountdownNum.textContent = remaining;
+        els.adCountdownBadge.classList.remove('hidden');
+        els.adCloseBtn.classList.add('hidden');
+
+        clearInterval(game.countdownTimer);
+        game.countdownTimer = setInterval(() => {
+          remaining -= 1;
+          if (remaining > 0) {
+            els.adCountdownNum.textContent = remaining;
+          } else {
+            clearInterval(game.countdownTimer);
+            els.adCountdownBadge.classList.add('hidden');
+            els.adCloseBtn.classList.remove('hidden');
+          }
+        }, 1000);
+
+        game.running = true;
+        game.startTime = performance.now();
+        game.lastFrameTime = game.startTime;
+        game.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function stopInterstitialAd() {
+        game.running = false;
+        cancelAnimationFrame(game.rafId);
+        clearInterval(game.countdownTimer);
+        state.gameScore = game.score;
+        state.actualAdDurationSec = Number(((performance.now() - game.startTime) / 1000).toFixed(1));
+        els.screenAd.classList.add('hidden');
+      }
+
+      // ============================================================
+      // 5. 画面遷移・イベント設定
+      // ============================================================
+      els.consentCheckbox.addEventListener('change', () => {
+        els.startBtn.disabled = !els.consentCheckbox.checked;
+      });
+
+      els.startBtn.addEventListener('click', () => {
+        // 本番用：50%ランダムで条件を自動割り当て、秒数は15秒固定
+        state.participantId = generateParticipantId();
+        state.adDuration = 15;
+        state.condition = Math.random() < 0.5 ? 'playable' : 'video';
+
+        els.preSurveyForm.reset();
+        els.preErrorBox.classList.add('hidden');
+        showScreen(els.screenPreSurvey);
+      });
+
+      // 画面2（属性・利用状況）の送信 → ページ切り替えと同時に広告を自然に出現
+      els.preSurveyForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        els.preErrorBox.classList.add('hidden');
+        els.preSurveyForm.querySelectorAll('[data-pre-field]').forEach(el => {
+          el.classList.remove('border', 'border-rose-300', 'bg-rose-50/40', 'rounded-xl', 'p-2');
+        });
+
+        const missing = [];
+        const gender = document.querySelector('input[name="gender"]:checked')?.value || '';
+        if (!gender) missing.push('gender');
+
+        const ageVal = document.getElementById('ageInput').value.trim();
+        const ageNum = Number(ageVal);
+        if (!ageVal || isNaN(ageNum) || ageNum < 15 || ageNum > 99) {
+          missing.push('age');
+        }
+
+        const gameFreq = document.querySelector('input[name="game_freq"]:checked')?.value || '';
+        if (!gameFreq) missing.push('game_freq');
+
+        const device = document.querySelector('input[name="device"]:checked')?.value || '';
+        if (!device) missing.push('device');
+
+        if (missing.length > 0) {
+          els.preErrorBox.classList.remove('hidden');
+          missing.forEach(f => {
+            const target = els.preSurveyForm.querySelector(`[data-pre-field="${f}"]`);
+            if (target) target.classList.add('border', 'border-rose-300', 'bg-rose-50/40', 'rounded-xl', 'p-2');
+          });
+          const first = els.preSurveyForm.querySelector(`[data-pre-field="${missing[0]}"]`);
+          if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast('未回答の必須項目があります');
+          return;
+        }
+
+        state.preAnswers = {
+          gender,
+          age: ageNum,
+          game_freq: gameFreq,
+          device
+        };
+
+        // ページ遷移のタイミングで全画面インタースティシャル広告を表示
+        startInterstitialAd();
+      });
+
+      // ダミーダウンロードボタン（ログ記録のみ）
+      els.adCtaBtn.addEventListener('click', () => {
+        state.ctaClicked += 1;
+        showToast('体験終了後にアンケートへお進みください');
+      });
+
+      // 広告を閉じてアンケート画面へ
+      els.adCloseBtn.addEventListener('click', () => {
+        stopInterstitialAd();
+        prepareSurveyScreen();
+        showScreen(els.screenSurvey);
+      });
+
+      function prepareSurveyScreen() {
+        state.answers = {};
+        state.isSubmitting = false;
+        els.surveyForm.reset();
+        els.formErrorBox.classList.add('hidden');
+        setSubmitLoading(false);
+
+        // Q1（操作チェック）の文言を条件に合わせて切り替え
+        if (state.condition === 'playable') {
+          els.manipCheckQuestion.innerHTML = '広告を実際に操作して体験できましたか？ <span class="text-rose-500">*</span>';
+          els.manipCheckYesLabel.textContent = '体験できた';
+          els.manipCheckNoLabel.textContent = '操作できなかった';
+        } else {
+          els.manipCheckQuestion.innerHTML = '広告動画を最後まで視聴できましたか？ <span class="text-rose-500">*</span>';
+          els.manipCheckYesLabel.textContent = '視聴できた';
+          els.manipCheckNoLabel.textContent = '視聴できなかった';
+        }
+
+        buildLikertSection('sec-ctrl', SURVEY_CONFIG.ctrl, false);
+        buildLikertSection('sec-enjoy', SURVEY_CONFIG.enjoy, false);
+        buildLikertSection('sec-att', SURVEY_CONFIG.att, true);
+        buildLikertSection('sec-dl', SURVEY_CONFIG.dl, false);
+
+        // A群のみ操作難易度（Q8）を表示
+        if (state.condition === 'playable') {
+          els.diffEvalBlock.classList.remove('hidden');
+        } else {
+          els.diffEvalBlock.classList.add('hidden');
+        }
+      }
+
+      function setSubmitLoading(isLoading) {
+        state.isSubmitting = isLoading;
+        els.submitSurveyBtn.disabled = isLoading;
+        els.submitSpinner.classList.toggle('hidden', !isLoading);
+        els.submitBtnText.textContent = isLoading ? '送信中...' : '回答を送信する';
+      }
+
+      // ============================================================
+      // 6. アンケート送信・バリデーション・GAS自動送信
+      // ============================================================
+      els.surveyForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (state.isSubmitting) return;
+
+        // エラー表示リセット
+        els.formErrorBox.classList.add('hidden');
+        els.formErrorBox.textContent = '未回答の必須項目があります。赤枠の項目をご回答ください。';
+        els.surveyForm.querySelectorAll('[data-field]').forEach(el => {
+          el.classList.remove('border', 'border-rose-300', 'bg-rose-50/40', 'rounded-xl', 'p-2');
+        });
+
+        const missingFields = [];
+
+        // 1. Q1操作チェック
+        const manipCheck = document.querySelector('input[name="manip_check"]:checked')?.value || '';
+        if (!manipCheck) missingFields.push('manip_check');
+
+        // 2. Q2〜Q5 7段階尺度項目のチェック
+        const allLikertIds = [
+          ...SURVEY_CONFIG.ctrl.map(i => i.id),
+          ...SURVEY_CONFIG.enjoy.map(i => i.id),
+          ...SURVEY_CONFIG.att.map(i => i.id),
+          ...SURVEY_CONFIG.dl.map(i => i.id)
+        ];
+
+        allLikertIds.forEach(id => {
+          if (!state.answers[id]) missingFields.push(id);
+        });
+
+        // 3. Q6 ゲームの既知度
+        const familiarity = document.querySelector('input[name="familiarity"]:checked')?.value || '';
+        if (!familiarity) missingFields.push('familiarity');
+
+        // 4. Q7・Q8 プレ調査確認項目
+        const timeEval = document.querySelector('input[name="time_eval"]:checked')?.value || '';
+        if (!timeEval) missingFields.push('time_eval');
+
+        let diffEval = 'NA';
+        if (state.condition === 'playable') {
+          diffEval = document.querySelector('input[name="diff_eval"]:checked')?.value || '';
+          if (!diffEval) missingFields.push('diff_eval');
+        }
+
+        // 未回答があれば最初のエラー項目へスクロール
+        if (missingFields.length > 0) {
+          els.formErrorBox.classList.remove('hidden');
+          missingFields.forEach(fieldId => {
+            const target = els.surveyForm.querySelector(`[data-field="${fieldId}"]`);
+            if (target) {
+              target.classList.add('border', 'border-rose-300', 'bg-rose-50/40', 'rounded-xl', 'p-2');
+            }
+          });
+          const firstTarget = els.surveyForm.querySelector(`[data-field="${missingFields[0]}"]`);
+          if (firstTarget) {
+            firstTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          showToast('未回答の必須項目があります');
+          return;
+        }
+
+        // Q9・Q10 任意自由記述
+        const freeText = document.getElementById('commentInput').value.trim();
+        const bugReport = document.getElementById('bugInput').value.trim();
+
+        // 送信データ構築
+        const record = {
+          participant_id: state.participantId,
+          timestamp: new Date().toISOString(),
+          group: state.condition,
+          gender: state.preAnswers.gender,
+          age: state.preAnswers.age,
+          game_freq: state.preAnswers.game_freq,
+          device: state.preAnswers.device,
+          ad_duration_sec: state.actualAdDurationSec,
+          interaction_count: state.interactionCount,
+          total_move_px: Math.round(state.totalMovePx),
+          game_score: state.gameScore,
+          cta_clicked: state.ctaClicked,
+          manip_check: manipCheck,
+          ctrl_1: state.answers.ctrl_1,
+          ctrl_2: state.answers.ctrl_2,
+          ctrl_3: state.answers.ctrl_3,
+          enjoy_1: state.answers.enjoy_1,
+          enjoy_2: state.answers.enjoy_2,
+          enjoy_3: state.answers.enjoy_3,
+          att_1: state.answers.att_1,
+          att_2: state.answers.att_2,
+          att_3: state.answers.att_3,
+          dl_1: state.answers.dl_1,
+          dl_2: state.answers.dl_2,
+          dl_3: state.answers.dl_3,
+          familiarity: familiarity,
+          time_eval: timeEval,
+          diff_eval: diffEval,
+          free_text: freeText,
+          bug_report: bugReport
+        };
+
+        // GASへ自動送信（二重送信防止ローディング表示）
+        setSubmitLoading(true);
+        try {
+          if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim() !== '') {
+            await fetch(GAS_WEB_APP_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(record)
+            });
+          } else {
+            console.log('[プレビューモード] GAS_WEB_APP_URLが未設定のため送信をスキップしました:', record);
+          }
+          showScreen(els.screenComplete);
+        } catch (err) {
+          console.error('GAS送信エラー:', err);
+          els.formErrorBox.textContent = '回答の送信中に通信エラーが発生しました。通信環境をご確認のうえ、もう一度「回答を送信する」を押してください。';
+          els.formErrorBox.classList.remove('hidden');
+          showToast('通信エラーが発生しました。再試行してください');
+          setSubmitLoading(false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
